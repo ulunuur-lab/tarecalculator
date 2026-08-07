@@ -1,0 +1,1236 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>MEVA — Ақлли Тарози Ҳисоблагичи</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #040c06;
+            --bg-card: rgba(8, 23, 12, 0.95);
+            --primary: #2ee55c;
+            --primary-hover: #26c04d;
+            --primary-glow: rgba(46, 229, 92, 0.3);
+            --text-primary: #ffffff;
+            --text-secondary: #a3b8a8;
+            --border: rgba(255, 255, 255, 0.08);
+            --danger: #ff4a4a;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            background-image: radial-gradient(circle at 50% 50%, #0d2a15 0%, #030a04 100%);
+            background-size: cover;
+            color: var(--text-primary);
+            height: 100vh;
+            height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Container & Grid Elements */
+        .app-container {
+            width: 100%;
+            max-width: 500px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            height: 100dvh;
+            padding: 16px;
+            overflow: hidden;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 8px;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 16px;
+        }
+
+        .logo {
+            font-size: 22px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .logo span {
+            color: var(--primary);
+        }
+
+        .date-display {
+            font-size: 13px;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        /* Steps view wrapper */
+        .step-view {
+            display: none;
+            flex-grow: 1;
+            flex-direction: column;
+            justify-content: space-between;
+            animation: fadeIn 0.3s ease;
+            overflow: hidden;
+        }
+
+        .step-view.active {
+            display: flex;
+        }
+
+        .step-view > div:last-child {
+            width: 100%;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .step-title {
+            font-size: 22px;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 24px;
+            color: var(--text-primary);
+            line-height: 1.35;
+        }
+
+        /* Giant Inputs */
+        .input-display-box {
+            background: rgba(255, 255, 255, 0.03);
+            border: 2px solid var(--border);
+            border-radius: 20px;
+            padding: 24px;
+            text-align: center;
+            margin-bottom: 24px;
+            font-size: 40px;
+            font-weight: 800;
+            color: var(--primary);
+            text-shadow: 0 0 10px var(--primary-glow);
+            letter-spacing: 1px;
+            position: relative;
+        }
+
+        .input-display-box.focused {
+            border-color: var(--primary);
+            box-shadow: 0 0 15px var(--primary-glow);
+        }
+
+        .input-display-box span.suffix {
+            font-size: 22px;
+            color: var(--text-secondary);
+            font-weight: 600;
+            margin-left: 8px;
+        }
+
+        /* Preset Buttons */
+        .preset-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .preset-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            padding: 16px 8px;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .preset-btn:active {
+            background: var(--primary);
+            color: #040c06;
+            border-color: var(--primary);
+        }
+
+        /* Weights History Chain View */
+        .history-chain-container {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            padding: 16px;
+            margin-bottom: 16px;
+            min-height: 80px;
+            max-height: 120px;
+            overflow-y: auto;
+            display: flex;
+            flex-wrap: wrap;
+            align-content: flex-start;
+            gap: 8px;
+            scroll-behavior: smooth;
+        }
+
+        .history-item {
+            font-size: 14px;
+            font-weight: 600;
+            background: rgba(46, 229, 92, 0.1);
+            color: var(--primary);
+            padding: 4px 10px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            animation: scaleIn 0.2s ease;
+        }
+
+        .history-plus {
+            color: var(--text-secondary);
+            font-weight: bold;
+            font-size: 13px;
+        }
+
+        @keyframes scaleIn {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        /* Custom Keypad Layout */
+        .keypad-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-top: auto;
+            padding-bottom: 10px;
+        }
+
+        .keypad-btn {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            height: 72px;
+            border-radius: 16px;
+            font-size: 28px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.1s ease;
+        }
+
+        .keypad-btn:active {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: var(--text-secondary);
+        }
+
+        .keypad-btn.action {
+            background: rgba(46, 229, 92, 0.08);
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .keypad-btn.danger {
+            background: rgba(255, 74, 74, 0.08);
+            border-color: var(--danger);
+            color: var(--danger);
+        }
+
+        /* Bottom Row Control Buttons */
+        .controls-row {
+            display: flex;
+            gap: 12px;
+            margin-top: 16px;
+            margin-bottom: 16px;
+        }
+
+        .btn-large {
+            flex-grow: 1;
+            padding: 20px;
+            border-radius: 18px;
+            font-size: 20px;
+            font-weight: 800;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-next {
+            background: var(--primary);
+            color: #040c06;
+            box-shadow: 0 4px 15px var(--primary-glow);
+        }
+
+        .btn-next:active {
+            background: var(--primary-hover);
+        }
+
+        .btn-finish {
+            background: var(--danger);
+            color: #ffffff;
+            box-shadow: 0 4px 15px rgba(255, 74, 74, 0.2);
+            flex-grow: 0.5;
+        }
+
+        .btn-finish:active {
+            opacity: 0.9;
+        }
+
+        /* Text inputs (Gardener name) */
+        .text-input-field {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.03);
+            border: 2px solid var(--border);
+            color: #fff;
+            padding: 18px;
+            border-radius: 14px;
+            font-size: 18px;
+            font-weight: 600;
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .text-input-field:focus {
+            border-color: var(--primary);
+            outline: none;
+        }
+
+        /* Receipt Card Styling */
+        .receipt-card {
+            background: var(--bg-card);
+            border: 2px solid var(--primary);
+            border-radius: 24px;
+            padding: 24px;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.6);
+            margin-bottom: 24px;
+            position: relative;
+        }
+
+        .receipt-header {
+            text-align: center;
+            margin-bottom: 16px;
+            border-bottom: 1px dashed var(--border);
+            padding-bottom: 16px;
+        }
+
+        .receipt-header h2 {
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+        }
+
+        .receipt-header p {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+        }
+
+        .receipt-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+            font-size: 16px;
+        }
+
+        .receipt-row.total {
+            border-top: 1px dashed var(--border);
+            border-bottom: none;
+            padding-top: 16px;
+            margin-top: 8px;
+        }
+
+        .receipt-row label {
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .receipt-row span {
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .receipt-row.total label {
+            color: var(--primary);
+            font-size: 18px;
+            font-weight: 800;
+        }
+
+        .receipt-row.total span {
+            color: var(--primary);
+            font-size: 22px;
+            font-weight: 800;
+            text-shadow: 0 0 10px var(--primary-glow);
+        }
+
+        /* Alert detection info */
+        .detection-alert {
+            background: rgba(46, 229, 92, 0.08);
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            padding: 12px;
+            border-radius: 12px;
+            font-size: 13px;
+            text-align: center;
+            font-weight: 600;
+            margin-bottom: 16px;
+            animation: bounceIn 0.3s ease;
+        }
+
+        @keyframes bounceIn {
+            0% { transform: scale(0.9); opacity: 0; }
+            70% { transform: scale(1.05); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* Media Queries for Small Phones & Portrait Heights */
+        @media (max-height: 740px) {
+            .app-container {
+                padding: 10px;
+            }
+            header {
+                padding: 8px 4px;
+                margin-bottom: 8px;
+            }
+            .logo {
+                font-size: 18px;
+            }
+            .step-title {
+                font-size: 18px;
+                margin-bottom: 12px;
+            }
+            .input-display-box {
+                padding: 14px;
+                font-size: 32px;
+                margin-bottom: 12px;
+                border-radius: 14px;
+            }
+            .input-display-box span.suffix {
+                font-size: 18px;
+            }
+            .preset-grid {
+                gap: 8px;
+                margin-bottom: 12px;
+            }
+            .preset-btn {
+                padding: 10px 4px;
+                font-size: 15px;
+                border-radius: 8px;
+            }
+            .history-chain-container {
+                padding: 10px;
+                margin-bottom: 10px;
+                min-height: 60px;
+                max-height: 80px;
+            }
+            .keypad-grid {
+                gap: 6px;
+                padding-bottom: 6px;
+            }
+            .keypad-btn {
+                height: 58px;
+                font-size: 22px;
+                border-radius: 12px;
+            }
+            .controls-row {
+                margin-top: 8px;
+                margin-bottom: 8px;
+            }
+            .btn-large {
+                padding: 14px;
+                font-size: 16px;
+                border-radius: 12px;
+            }
+            .receipt-card {
+                padding: 16px;
+                margin-bottom: 16px;
+                border-radius: 16px;
+            }
+            .receipt-header {
+                margin-bottom: 10px;
+                padding-bottom: 10px;
+            }
+            .receipt-header h2 {
+                font-size: 18px;
+            }
+            .receipt-row {
+                padding: 6px 0;
+                font-size: 14px;
+            }
+            .receipt-row.total label {
+                font-size: 16px;
+            }
+            .receipt-row.total span {
+                font-size: 18px;
+            }
+        }
+
+        /* Extremely Small Screen Heights (e.g. height < 600px) */
+        @media (max-height: 620px) {
+            .step-title {
+                font-size: 15px;
+                margin-bottom: 6px;
+            }
+            .input-display-box {
+                padding: 8px;
+                font-size: 24px;
+                margin-bottom: 8px;
+            }
+            .preset-btn {
+                padding: 6px 4px;
+                font-size: 13px;
+            }
+            .keypad-btn {
+                height: 46px;
+                font-size: 18px;
+            }
+            .btn-large {
+                padding: 10px;
+                font-size: 14px;
+            }
+        }
+
+        /* Centered Mobile Mockup Frame on Desktop */
+        @media (min-width: 768px) {
+            body {
+                align-items: center;
+                justify-content: center;
+                background-color: #030804;
+            }
+            .app-container {
+                height: 840px;
+                max-height: 94vh;
+                border: 1.5px solid var(--border);
+                border-radius: 32px;
+                background: var(--bg-primary);
+                box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), 0 0 40px rgba(46, 229, 92, 0.05);
+                margin: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        
+        <!-- App Header -->
+        <header>
+            <div class="logo">🍎 <span>МЕВА Тарози</span></div>
+            <div class="date-display" id="header-date">8 Август 2026</div>
+        </header>
+
+        <!-- STEP 1: Default Box Count -->
+        <div class="step-view active" id="step-1">
+            <div>
+                <h2 class="step-title">Бир тарозида нечта яшик тортилади?</h2>
+                <div class="input-display-box focused" id="display-step1">
+                    6 <span class="suffix">яшик</span>
+                </div>
+                
+                <!-- Quick presets -->
+                <div class="preset-grid">
+                    <button class="preset-btn" onclick="setPreset(4)">4</button>
+                    <button class="preset-btn" onclick="setPreset(5)">5</button>
+                    <button class="preset-btn" onclick="setPreset(6)">6</button>
+                    <button class="preset-btn" onclick="setPreset(8)">8</button>
+                </div>
+            </div>
+
+            <!-- Keypad -->
+            <div>
+                <div class="keypad-grid">
+                    <button class="keypad-btn" onclick="pressKey(1)">1</button>
+                    <button class="keypad-btn" onclick="pressKey(2)">2</button>
+                    <button class="keypad-btn" onclick="pressKey(3)">3</button>
+                    <button class="keypad-btn" onclick="pressKey(4)">4</button>
+                    <button class="keypad-btn" onclick="pressKey(5)">5</button>
+                    <button class="keypad-btn" onclick="pressKey(6)">6</button>
+                    <button class="keypad-btn" onclick="pressKey(7)">7</button>
+                    <button class="keypad-btn" onclick="pressKey(8)">8</button>
+                    <button class="keypad-btn" onclick="pressKey(9)">9</button>
+                    <button class="keypad-btn danger" onclick="clearKey()">C</button>
+                    <button class="keypad-btn" onclick="pressKey(0)">0</button>
+                    <button class="keypad-btn action" onclick="backspaceKey()">⌫</button>
+                </div>
+                
+                <div class="controls-row">
+                    <button class="btn-large btn-next" onclick="nextStep(2)">
+                        Keyingi ➡️
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- STEP 2: Crate Tare Weight -->
+        <div class="step-view" id="step-2">
+            <div>
+                <h2 class="step-title">Тара:</h2>
+                <div class="input-display-box focused" id="display-step2">
+                    1.5 <span class="suffix">кг</span>
+                </div>
+            </div>
+
+            <!-- Keypad -->
+            <div>
+                <div class="keypad-grid">
+                    <button class="keypad-btn" onclick="pressKey(1)">1</button>
+                    <button class="keypad-btn" onclick="pressKey(2)">2</button>
+                    <button class="keypad-btn" onclick="pressKey(3)">3</button>
+                    <button class="keypad-btn" onclick="pressKey(4)">4</button>
+                    <button class="keypad-btn" onclick="pressKey(5)">5</button>
+                    <button class="keypad-btn" onclick="pressKey(6)">6</button>
+                    <button class="keypad-btn" onclick="pressKey(7)">7</button>
+                    <button class="keypad-btn" onclick="pressKey(8)">8</button>
+                    <button class="keypad-btn" onclick="pressKey(9)">9</button>
+                    <button class="keypad-btn" onclick="pressKey('.')">.</button>
+                    <button class="keypad-btn" onclick="pressKey(0)">0</button>
+                    <button class="keypad-btn action" onclick="backspaceKey()">⌫</button>
+                </div>
+                
+                <div class="controls-row">
+                    <button class="btn-large btn-next" onclick="nextStep(3)">
+                        Keyingi ➡️
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- STEP 3: Batch Weight Entry -->
+        <div class="step-view" id="step-3">
+            <div>
+                <h2 class="step-title">Тортиш вазнларини киритинг:</h2>
+                
+                <!-- Growing history items list -->
+                <div class="history-chain-container" id="history-container">
+                    <!-- Dynamic weight tags appear here -->
+                </div>
+
+                <div class="input-display-box focused" id="display-step3">
+                    0 <span class="suffix">кг</span>
+                </div>
+
+                <!-- Odd batch automatic detection notification -->
+                <div class="detection-alert" id="detection-box" style="display: none;">
+                    Автомат аниқланди: 6 яшик
+                </div>
+            </div>
+
+            <!-- Keypad -->
+            <div>
+                <div class="keypad-grid">
+                    <button class="keypad-btn" onclick="pressKey(1)">1</button>
+                    <button class="keypad-btn" onclick="pressKey(2)">2</button>
+                    <button class="keypad-btn" onclick="pressKey(3)">3</button>
+                    <button class="keypad-btn" onclick="pressKey(4)">4</button>
+                    <button class="keypad-btn" onclick="pressKey(5)">5</button>
+                    <button class="keypad-btn" onclick="pressKey(6)">6</button>
+                    <button class="keypad-btn" onclick="pressKey(7)">7</button>
+                    <button class="keypad-btn" onclick="pressKey(8)">8</button>
+                    <button class="keypad-btn" onclick="pressKey(9)">9</button>
+                    <button class="keypad-btn" onclick="pressKey('.')">.</button>
+                    <button class="keypad-btn" onclick="pressKey(0)">0</button>
+                    <button class="keypad-btn action" onclick="backspaceKey()">⌫</button>
+                </div>
+                
+                <div class="controls-row">
+                    <button class="btn-large btn-finish" onclick="finishWeightEntry()">
+                        Тугатиш
+                    </button>
+                    <button class="btn-large btn-next" onclick="addWeightBatch()">
+                        ➡️
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- STEP 4: Price per KG -->
+        <div class="step-view" id="step-4">
+            <div>
+                <h2 class="step-title">1 кг маҳсулот нархи (сўмда):</h2>
+                <div class="input-display-box focused" id="display-step4">
+                    10,000 <span class="suffix">сўм</span>
+                </div>
+                
+                <!-- Quick presets -->
+                <div class="preset-grid">
+                    <button class="preset-btn" onclick="setPricePreset(5000)">5К</button>
+                    <button class="preset-btn" onclick="setPricePreset(8000)">8К</button>
+                    <button class="preset-btn" onclick="setPricePreset(10000)">10К</button>
+                    <button class="preset-btn" onclick="setPricePreset(12000)">12К</button>
+                </div>
+            </div>
+
+            <!-- Keypad -->
+            <div>
+                <div class="keypad-grid">
+                    <button class="keypad-btn" onclick="pressKey(1)">1</button>
+                    <button class="keypad-btn" onclick="pressKey(2)">2</button>
+                    <button class="keypad-btn" onclick="pressKey(3)">3</button>
+                    <button class="keypad-btn" onclick="pressKey(4)">4</button>
+                    <button class="keypad-btn" onclick="pressKey(5)">5</button>
+                    <button class="keypad-btn" onclick="pressKey(6)">6</button>
+                    <button class="keypad-btn" onclick="pressKey(7)">7</button>
+                    <button class="keypad-btn" onclick="pressKey(8)">8</button>
+                    <button class="keypad-btn" onclick="pressKey(9)">9</button>
+                    <button class="keypad-btn danger" onclick="clearKey()">C</button>
+                    <button class="keypad-btn" onclick="pressKey(0)">0</button>
+                    <button class="keypad-btn action" onclick="backspaceKey()">⌫</button>
+                </div>
+                
+                <div class="controls-row">
+                    <button class="btn-large btn-next" onclick="nextStep(5)">
+                        Keyingi ➡️
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- STEP 5: Gardener Name (Mobile keyboard text input) -->
+        <div class="step-view" id="step-5">
+            <div>
+                <h2 class="step-title">Боғбон исми ёки Дала номи:</h2>
+                <input type="text" class="text-input-field" id="gardener-name-input" placeholder="Исмни ёзинг..." value="Маъруф ака">
+            </div>
+
+            <div class="controls-row" style="margin-top: auto;">
+                <button class="btn-large btn-next" onclick="calculateFinalResults()">
+                    Ҳисоботни чиқариш 📊
+                </button>
+            </div>
+        </div>
+
+        <!-- STEP 6: Final Invoice Summary -->
+        <div class="step-view" id="step-6">
+            <div style="flex-grow: 1; overflow-y: auto; margin-bottom: 12px; padding-right: 4px;">
+                <div class="receipt-card">
+                    <div class="receipt-header">
+                        <h2 id="receipt-gardener-title">МАЪРУФ АКА</h2>
+                        <p id="receipt-date">8 Август 2026</p>
+                    </div>
+
+                    <div class="receipt-row">
+                        <label>Яшиклар сони:</label>
+                        <span id="receipt-boxes">0 дона</span>
+                    </div>
+                    <div class="receipt-row">
+                        <label>Грязный вазн:</label>
+                        <span id="receipt-gross">0 кг</span>
+                    </div>
+                    <div class="receipt-row">
+                        <label>Тара:</label>
+                        <span id="receipt-total-tare" style="color: var(--danger);">-0 кг</span>
+                    </div>
+                    <div class="receipt-row">
+                        <label>Соф вазн (Нетто):</label>
+                        <span id="receipt-net" style="color: var(--primary);">0 кг</span>
+                    </div>
+                    <div class="receipt-row">
+                        <label>Нарх:</label>
+                        <span id="receipt-price">0 сўм</span>
+                    </div>
+                    
+                    <div class="receipt-row total">
+                        <label>ЖАМИ ТЎЛОВ:</label>
+                        <span id="receipt-payout">0 сўм</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="controls-row" style="flex-direction: column; gap: 10px; margin-bottom: 16px; flex-shrink: 0;">
+                <button class="btn-large btn-next" onclick="shareReceiptImage()">
+                    📤 Telegram / Юбориш
+                </button>
+                <button class="btn-large btn-next" style="background: rgba(46, 229, 92, 0.15); color: var(--primary); border: 1.5px solid var(--primary);" onclick="downloadReceiptImage()">
+                    💾 Галереяга сақлаш
+                </button>
+                <button class="btn-large" style="background: rgba(255,255,255,0.05); color: #fff; border: 1px solid var(--border);" onclick="resetCalculator()">
+                    🔄 Янги ҳисоб бошлаш
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Scripting for calculations and steps -->
+    <script>
+        // State variables
+        let currentStep = 1;
+        let inputString = "";
+        
+        let boxesPerBatch = 6;
+        let boxTareWeight = 1.5;
+        let pricePerKg = 10000;
+        let gardenerName = "";
+        
+        let batchWeights = [];
+        let batchBoxCounts = [];
+        
+        let currentRunningAverageBoxWeight = 0;
+
+        // Init date
+        const options = { year: 'numeric', month: 'long', day: 'numeric' };
+        const currentDateStr = new Date().toLocaleDateString('uz-UZ', options);
+        document.getElementById('header-date').innerText = currentDateStr;
+
+        function updateDisplay() {
+            if (currentStep === 1) {
+                document.getElementById('display-step1').innerHTML = (inputString || "6") + ' <span class="suffix">яшик</span>';
+            } else if (currentStep === 2) {
+                document.getElementById('display-step2').innerHTML = (inputString || "1.5") + ' <span class="suffix">кг</span>';
+            } else if (currentStep === 3) {
+                document.getElementById('display-step3').innerHTML = (inputString || "0") + ' <span class="suffix">кг</span>';
+                detectBoxCount();
+            } else if (currentStep === 4) {
+                const numericPrice = parseFloat(inputString) || 0;
+                document.getElementById('display-step4').innerHTML = (numericPrice ? numericPrice.toLocaleString('uz-UZ') : "10,000") + ' <span class="suffix">сўм</span>';
+            }
+        }
+
+        function detectBoxCount() {
+            if (currentStep !== 3 || batchWeights.length === 0) {
+                document.getElementById('detection-box').style.display = "none";
+                return;
+            }
+
+            const currentWeight = parseFloat(inputString) || 0;
+            if (currentWeight <= 0) {
+                document.getElementById('detection-box').style.display = "none";
+                return;
+            }
+
+            // Calculate running average weight of single box
+            let totalStandardWeight = 0;
+            let totalStandardBoxes = 0;
+            for (let i = 0; i < batchWeights.length; i++) {
+                if (batchBoxCounts[i] === boxesPerBatch) {
+                    totalStandardWeight += batchWeights[i];
+                    totalStandardBoxes += boxesPerBatch;
+                }
+            }
+
+            let avgBoxWeight = totalStandardBoxes > 0 ? (totalStandardWeight / totalStandardBoxes) : (batchWeights[0] / boxesPerBatch);
+            
+            // Auto detect boxes
+            let estimatedBoxes = Math.round(currentWeight / avgBoxWeight);
+            if (estimatedBoxes <= 0) estimatedBoxes = 1;
+            
+            const alertBox = document.getElementById('detection-box');
+            alertBox.style.display = "block";
+            alertBox.innerText = `Автомат аниқланди: ${estimatedBoxes} яшик`;
+        }
+
+        function pressKey(num) {
+            // Prevent double decimal points
+            if (num === '.' && inputString.includes('.')) return;
+            // Prevent leading zeros
+            if (inputString === "0" && num !== '.') {
+                inputString = num.toString();
+            } else {
+                inputString += num.toString();
+            }
+            updateDisplay();
+        }
+
+        function clearKey() {
+            inputString = "";
+            updateDisplay();
+        }
+
+        function backspaceKey() {
+            inputString = inputString.slice(0, -1);
+            updateDisplay();
+        }
+
+        function setPreset(num) {
+            inputString = num.toString();
+            updateDisplay();
+        }
+
+        function setPricePreset(num) {
+            inputString = num.toString();
+            updateDisplay();
+        }
+
+        function nextStep(step) {
+            // Save state from previous step
+            if (currentStep === 1) {
+                boxesPerBatch = parseInt(inputString) || 6;
+            } else if (currentStep === 2) {
+                boxTareWeight = parseFloat(inputString) || 1.5;
+            } else if (currentStep === 4) {
+                pricePerKg = parseFloat(inputString) || 10000;
+            }
+
+            // Transition
+            document.getElementById(`step-${currentStep}`).classList.remove('active');
+            currentStep = step;
+            document.getElementById(`step-${currentStep}`).classList.add('active');
+            
+            // Clear input buffer for new step
+            inputString = "";
+            updateDisplay();
+        }
+
+        // Batch Weight adding logic (Step 3)
+        function addWeightBatch() {
+            const weightVal = parseFloat(inputString) || 0;
+            if (weightVal <= 0) return;
+
+            // Box count auto-detection calculation
+            let calculatedBoxes = boxesPerBatch;
+            if (batchWeights.length > 0) {
+                let totalStandardWeight = 0;
+                let totalStandardBoxes = 0;
+                for (let i = 0; i < batchWeights.length; i++) {
+                    if (batchBoxCounts[i] === boxesPerBatch) {
+                        totalStandardWeight += batchWeights[i];
+                        totalStandardBoxes += boxesPerBatch;
+                    }
+                }
+                let avgBoxWeight = totalStandardBoxes > 0 ? (totalStandardWeight / totalStandardBoxes) : (batchWeights[0] / boxesPerBatch);
+                calculatedBoxes = Math.round(weightVal / avgBoxWeight);
+                if (calculatedBoxes <= 0) calculatedBoxes = 1;
+            }
+
+            batchWeights.push(weightVal);
+            batchBoxCounts.push(calculatedBoxes);
+
+            // Add tag to the history bar
+            const historyContainer = document.getElementById('history-container');
+            
+            if (historyContainer.children.length > 0) {
+                const plusSign = document.createElement('span');
+                plusSign.className = 'history-plus';
+                plusSign.innerText = '+';
+                historyContainer.appendChild(plusSign);
+            }
+
+            const itemTag = document.createElement('div');
+            itemTag.className = 'history-item';
+            itemTag.innerText = `${weightVal} кг (${calculatedBoxes} яшик)`;
+            historyContainer.appendChild(itemTag);
+
+            // Scroll container to bottom
+            historyContainer.scrollTop = historyContainer.scrollHeight;
+
+            // Reset input display
+            inputString = "";
+            updateDisplay();
+        }
+
+        function finishWeightEntry() {
+            // Push final batch if any remains in buffer
+            const weightVal = parseFloat(inputString) || 0;
+            if (weightVal > 0) {
+                addWeightBatch();
+            }
+
+            if (batchWeights.length === 0) {
+                alert("Илтимос, камида битта вазн киритинг.");
+                return;
+            }
+
+            nextStep(4);
+        }
+
+        function calculateFinalResults() {
+            gardenerName = document.getElementById('gardener-name-input').value.trim() || "Маъруф ака";
+
+            let totalGrossWeight = batchWeights.reduce((a, b) => a + b, 0);
+            let totalBoxes = batchBoxCounts.reduce((a, b) => a + b, 0);
+            let totalTareWeight = totalBoxes * boxTareWeight;
+            let netWeight = totalGrossWeight - totalTareWeight;
+            let finalPayout = netWeight * pricePerKg;
+
+            // Update receipt text
+            document.getElementById('receipt-gardener-title').innerText = gardenerName.toUpperCase();
+            document.getElementById('receipt-date').innerText = new Date().toLocaleDateString('uz-UZ', options);
+            document.getElementById('receipt-boxes').innerText = `${totalBoxes} дона`;
+            document.getElementById('receipt-gross').innerText = `${totalGrossWeight.toFixed(1)} кг`;
+            document.getElementById('receipt-total-tare').innerText = `-${totalTareWeight.toFixed(1)} кг`;
+            document.getElementById('receipt-net').innerText = `${netWeight.toFixed(1)} кг`;
+            document.getElementById('receipt-price').innerText = `${pricePerKg.toLocaleString('uz-UZ')} сўм`;
+            document.getElementById('receipt-payout').innerText = `${finalPayout.toLocaleString('uz-UZ')} сўм`;
+
+            nextStep(6);
+        }
+
+        // Draw a clean JPG report on client canvas
+        function downloadReceiptImage() {
+            let totalGrossWeight = batchWeights.reduce((a, b) => a + b, 0);
+            let totalBoxes = batchBoxCounts.reduce((a, b) => a + b, 0);
+            let totalTareWeight = totalBoxes * boxTareWeight;
+            let netWeight = totalGrossWeight - totalTareWeight;
+            let finalPayout = netWeight * pricePerKg;
+
+            const canvas = document.createElement('canvas');
+            canvas.width = 600;
+            canvas.height = 760;
+            const ctx = canvas.getContext('2d');
+
+            ctx.fillStyle = '#040c06';
+            ctx.fillRect(0, 0, 600, 760);
+
+            ctx.strokeStyle = '#2ee55c';
+            ctx.lineWidth = 6;
+            ctx.strokeRect(15, 15, 570, 730);
+
+            ctx.strokeStyle = 'rgba(46, 229, 92, 0.04)';
+            ctx.lineWidth = 2;
+            for (let i = 0; i < 600; i += 30) {
+                ctx.beginPath();
+                ctx.moveTo(i, 0);
+                ctx.lineTo(600 - i, 760);
+                ctx.stroke();
+            }
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 36px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('МЕВА ТАРОЗИ ҲИСОБОТИ', 300, 80);
+
+            ctx.fillStyle = '#2ee55c';
+            ctx.font = 'bold 22px Arial';
+            ctx.fillText('MEVA Fresh Produce App', 300, 120);
+
+            ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(40, 155);
+            ctx.lineTo(560, 155);
+            ctx.stroke();
+
+            ctx.textAlign = 'left';
+            ctx.font = '22px Arial';
+            
+            ctx.fillStyle = '#a3b8a8';
+            ctx.fillText('Сана:', 50, 200);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText(new Date().toLocaleDateString('uz-UZ', options), 280, 200);
+
+            ctx.fillStyle = '#a3b8a8';
+            ctx.fillText('Боғбон:', 50, 245);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText(gardenerName, 280, 245);
+
+            ctx.fillStyle = '#a3b8a8';
+            ctx.fillText('Яшиклар сони:', 50, 290);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText(`${totalBoxes} дона`, 280, 290);
+
+            ctx.beginPath();
+            ctx.moveTo(40, 330);
+            ctx.lineTo(560, 330);
+            ctx.stroke();
+
+            ctx.fillStyle = '#a3b8a8';
+            ctx.fillText('Грязный вазн:', 50, 385);
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 24px Arial';
+            ctx.fillText(`${totalGrossWeight.toFixed(1)} кг`, 360, 385);
+
+            ctx.fillStyle = '#a3b8a8';
+            ctx.font = '22px Arial';
+            ctx.fillText('Тара вазни:', 50, 435);
+            ctx.fillStyle = '#ff4a4a';
+            ctx.font = 'bold 24px Arial';
+            ctx.fillText(`-${totalTareWeight.toFixed(1)} кг`, 360, 435);
+
+            ctx.fillStyle = '#2ee55c';
+            ctx.font = 'bold 24px Arial';
+            ctx.fillText('Соф вазн (Нетто):', 50, 490);
+            ctx.fillText(`${netWeight.toFixed(1)} кг`, 360, 490);
+
+            ctx.fillStyle = '#a3b8a8';
+            ctx.font = '22px Arial';
+            ctx.fillText('Нарх:', 50, 540);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText(`${pricePerKg.toLocaleString('uz-UZ')} сўм`, 360, 540);
+
+            ctx.beginPath();
+            ctx.moveTo(40, 580);
+            ctx.lineTo(560, 580);
+            ctx.stroke();
+
+            ctx.fillStyle = '#2ee55c';
+            ctx.font = 'bold 32px Arial';
+            ctx.fillText('ЖАМИ ТЎЛОВ:', 50, 640);
+            ctx.fillText(`${finalPayout.toLocaleString('uz-UZ')} сўм`, 320, 640);
+
+            ctx.fillStyle = '#a3b8a8';
+            ctx.font = 'italic 16px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('MEVA тизими орқали ҳисобланди', 300, 715);
+
+            const link = document.createElement('a');
+            link.download = `meva_hisobot_${gardenerName.replace(/\s+/g, '_')}.jpg`;
+            link.href = canvas.toDataURL('image/jpeg', 0.95);
+            link.click();
+        }
+
+        async function shareReceiptImage() {
+            let totalGrossWeight = batchWeights.reduce((a, b) => a + b, 0);
+            let totalBoxes = batchBoxCounts.reduce((a, b) => a + b, 0);
+            let totalTareWeight = totalBoxes * boxTareWeight;
+            let netWeight = totalGrossWeight - totalTareWeight;
+            let finalPayout = netWeight * pricePerKg;
+
+            const canvas = document.createElement('canvas');
+            canvas.width = 600;
+            canvas.height = 760;
+            const ctx = canvas.getContext('2d');
+
+            ctx.fillStyle = '#040c06';
+            ctx.fillRect(0, 0, 600, 760);
+
+            ctx.strokeStyle = '#2ee55c';
+            ctx.lineWidth = 6;
+            ctx.strokeRect(15, 15, 570, 730);
+
+            ctx.strokeStyle = 'rgba(46, 229, 92, 0.04)';
+            ctx.lineWidth = 2;
+            for (let i = 0; i < 600; i += 30) {
+                ctx.beginPath();
+                ctx.moveTo(i, 0);
+                ctx.lineTo(600 - i, 760);
+                ctx.stroke();
+            }
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 36px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('МЕВА ТАРОЗИ ҲИСОБОТИ', 300, 80);
+
+            ctx.fillStyle = '#2ee55c';
+            ctx.font = 'bold 22px Arial';
+            ctx.fillText('MEVA Fresh Produce App', 300, 120);
+
+            ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(40, 155);
+            ctx.lineTo(560, 155);
+            ctx.stroke();
+
+            ctx.textAlign = 'left';
+            ctx.font = '22px Arial';
+            
+            ctx.fillStyle = '#a3b8a8';
+            ctx.fillText('Сана:', 50, 200);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText(new Date().toLocaleDateString('uz-UZ', options), 280, 200);
+
+            ctx.fillStyle = '#a3b8a8';
+            ctx.fillText('Боғбон:', 50, 245);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText(gardenerName, 280, 245);
+
+            ctx.fillStyle = '#a3b8a8';
+            ctx.fillText('Яшиклар сони:', 50, 290);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText(`${totalBoxes} дона`, 280, 290);
+
+            ctx.beginPath();
+            ctx.moveTo(40, 330);
+            ctx.lineTo(560, 330);
+            ctx.stroke();
+
+            ctx.fillStyle = '#a3b8a8';
+            ctx.fillText('Грязный вазн:', 50, 385);
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 24px Arial';
+            ctx.fillText(`${totalGrossWeight.toFixed(1)} кг`, 360, 385);
+
+            ctx.fillStyle = '#a3b8a8';
+            ctx.font = '22px Arial';
+            ctx.fillText('Тара вазни:', 50, 435);
+            ctx.fillStyle = '#ff4a4a';
+            ctx.font = 'bold 24px Arial';
+            ctx.fillText(`-${totalTareWeight.toFixed(1)} кг`, 360, 435);
+
+            ctx.fillStyle = '#2ee55c';
+            ctx.font = 'bold 24px Arial';
+            ctx.fillText('Соф вазн (Нетто):', 50, 490);
+            ctx.fillText(`${netWeight.toFixed(1)} кг`, 360, 490);
+
+            ctx.fillStyle = '#a3b8a8';
+            ctx.font = '22px Arial';
+            ctx.fillText('Нарх:', 50, 540);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText(`${pricePerKg.toLocaleString('uz-UZ')} сўм`, 360, 540);
+
+            ctx.beginPath();
+            ctx.moveTo(40, 580);
+            ctx.lineTo(560, 580);
+            ctx.stroke();
+
+            ctx.fillStyle = '#2ee55c';
+            ctx.font = 'bold 32px Arial';
+            ctx.fillText('ЖАМИ ТЎЛОВ:', 50, 640);
+            ctx.fillText(`${finalPayout.toLocaleString('uz-UZ')} сўм`, 320, 640);
+
+            ctx.fillStyle = '#a3b8a8';
+            ctx.font = 'italic 16px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('MEVA тизими орқали ҳисобланди', 300, 715);
+
+            canvas.toBlob(async (blob) => {
+                if (!blob) {
+                    alert('Расм тайёрлашда хатолик юз берди.');
+                    return;
+                }
+
+                const file = new File([blob], `meva_hisobot_${gardenerName.replace(/\s+/g, '_')}.jpg`, { type: 'image/jpeg' });
+
+                if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                    try {
+                        await navigator.share({
+                            files: [file],
+                            title: 'МЕВА Тарози Ҳисоботи',
+                            text: `${gardenerName} ҳисоботи`
+                        });
+                    } catch (err) {
+                        if (err.name !== 'AbortError') {
+                            alert('Юборишда хатолик бўлди, расм юклаб олинади.');
+                            downloadBlob(blob);
+                        }
+                    }
+                } else {
+                    downloadBlob(blob);
+                }
+            }, 'image/jpeg', 0.95);
+        }
+
+        function downloadBlob(blob) {
+            const link = document.createElement('a');
+            link.download = `meva_hisobot_${gardenerName.replace(/\s+/g, '_')}.jpg`;
+            link.href = URL.createObjectURL(blob);
+            link.click();
+        }
+
+        function resetCalculator() {
+            batchWeights = [];
+            batchBoxCounts = [];
+            document.getElementById('history-container').innerHTML = "";
+            document.getElementById('gardener-name-input').value = "Маъруф ака";
+            nextStep(1);
+        }
+    </script>
+</body>
+</html>
